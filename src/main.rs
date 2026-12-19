@@ -2,17 +2,35 @@ mod app;
 
 mod models;
 
-use tokio::time::{Duration, sleep};
+mod checker;
+
+use reqwest::Client;
+use std::env;
+use std::{error::Error, time::Duration};
+use tokio;
 
 #[tokio::main]
-async fn main() {
-    println!("Initializing Pulsecheck...");
+async fn main() -> Result<(), Box<dyn Error>> {
+    let client = Client::builder().timeout(Duration::from_secs(5)).build()?;
 
-    app::initialize().await;
+    let user_arg: Vec<String> = env::args().collect();
 
-    println!("Pulsecheck started");
+    let website_url = &user_arg[1];
 
-    sleep(Duration::from_secs(10)).await;
+    let website = models::Website {
+        url: website_url.to_string(),
+    };
 
-    println!("Pulsecheck closed");
+    let result = checker::check_website(&client, &website).await;
+
+    println!("Website: {}", result.url);
+    println!("Status: {}", result.status);
+    println!("HTTP Status Code: {:?}", result.status_code);
+    println!("Response Time in Ms: {}", result.response_time_ms);
+
+    if let Some(error) = &result.error {
+        println!("Error: {}", error);
+    }
+
+    Ok(())
 }
