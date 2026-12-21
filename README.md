@@ -80,7 +80,7 @@ cargo --version
 Clone the repository:
 
 ```bash
-git clone <YOUR_REPOSITORY_URL>
+git clone https://github.com/abhishek10600/Website-UptimeChecker
 ```
 
 Navigate into the project directory:
